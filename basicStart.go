@@ -1985,3 +1985,513 @@ Go语言通过Goroutine和Channel提供了强大的并发支持，简化了传�
 ·	多个goroutine同时访问同一变量
 ·	解决：使用锁，或者使用并发安全的数据结构
 */
+/*
+Go语言文件处理
+Go语言提供了丰富的标准库来支持文件处理，包括文件的打开、关闭、读取、写入、追加和删除等操作
+1.os是核心库：提供底层文件操作（创建、读写、删除等），大多数场景优先使用。
+2.io提供通用接口：如Reader/Writer，可与文件、网络等数据源交互
+3.bufio优化性能：通过缓冲减少I/O操作次数，适合频繁读写场景
+4.ioutil已弃用：Go 1.16后其功能迁移到os和io包
+5.path/filepath处理路径：跨平台兼容(Windows/Unix路径分隔符差异)
+
+*/
+// 文件创建
+// os.Create函数用于创建一个文件，并返回一个*os.File类型的文件对象。创建文件后，我们通常需要调用
+// Close方法来关闭文件，以便系统回收资源。
+//func main() {
+//	// 创建文件，如果文件呢已存在会被截断(清空)
+//	file, err := os.Create("test.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	defer file.Close() // 关闭文件
+//	log.Println("文件创建成功")
+//}
+
+// 文件的打开与关闭
+// os.Open函数用于打开一个文件，并返回一个*os.File类型的文件对象。打开文件后，需要用
+// Close方法来关闭文件，以便系统回收资源。
+//func main() {
+//	file, err := os.Open("example.txt")
+//	if err != nil {
+//		fmt.Println("Error opening file: err")
+//		return
+//	}
+//	defer file.Close()
+//	fmt.Println("File opened successfully")
+//}
+
+// 文件的读取
+// Go语言读取文件包括逐行读取、一次性读取整个文件等，使用bufio包来逐行读取文件
+// 使用ioutil包来一次性读取整个文件。
+
+//// 逐行读取文件
+//func main() {
+//	file, err := os.Open("example.txt")
+//	if err != nil {
+//		fmt.Println("Error opening file:", err)
+//		return
+//	}
+//	defer file.Close()
+//	// 创建一个scanner对象
+//	scanner := bufio.NewScanner(file)
+//	for scanner.Scan() { // 逐行读取文件内容
+//		fmt.Println(scanner.Text) // 打印行内容
+//	}
+//
+//	if err := scanner.Err(); err != nil { // 检查扫描过程中发生的错误
+//		fmt.Println("Error reading file:", err)
+//	}
+//}
+
+//// 一次性读取文件
+//func main() {
+//	content, err := ioutil.ReadFile("example.txt")
+//	if err != nil {
+//		fmt.Println("Error reading file: err")
+//		return
+//	}
+//
+//	fmt.Println(string(content))
+//}
+
+//// 文件的写入
+//func main() {
+//	// 法 1:直接写入字符串
+//	file, err := os.Create("write1.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	defer file.Close()
+//
+//	file.WriteString("直接写入字符串\n")
+//
+//	// 法 2: 使用[]byte写入字节切片
+//	data := []byte("使用[]byte写入字节切片\n")
+//	file.Write(data)
+//
+//	// 法 3: 使用fmt.Fprintf格式化写入
+//	fmt.Fprint(file, "格式化写入：%d\n", 123)
+//}
+
+//// 逐行写入文件
+//func main() {
+//	file, err := os.Create("output.txt")
+//	if err != nil {
+//		fmt.Println("Error creating file:", err)
+//		return
+//	}
+//	defer file.Close()
+//
+//	writer := bufio.NewWriter(file)
+//	fmt.Fprintln(writer, "Hello World!")
+//	//for i := 0; i < 10; i++ {
+//	//	fmt.Fprintln(writer, "Line", i)
+//	//}
+//
+//	writer.Flush() // 确保所有数据都被写入文件
+//}
+
+//// 一次行写入文件
+//func main() {
+//	content := []byte("Hello, World!")
+//	err := ioutil.WriteFile("output.txt", content, 0644)
+//	if err != nil {
+//		fmt.Println("Error writing file:", err)
+//		return
+//	}
+//
+//	fmt.Println("File written successfully")
+//}
+
+//// 文件的追加写入
+//func main() {
+//	file, err := os.OpenFile("output.txt", os.O_APPEND|os.O_WRONLY, 0644)
+//	if err != nil {
+//		fmt.Println("Error opening file:", err)
+//		return
+//	}
+//	defer file.Close()
+//
+//	if _, err := file.WriteString("Appended text\n"); err != nil {
+//		fmt.Println("Error writing to file:", err)
+//		return
+//	}
+//
+//	fmt.Println("Text appended successfully")
+//}
+
+//// 文件的删除
+//func main() {
+//	err := os.Remove("output.txt")
+//	if err != nil {
+//		fmt.Println("Error deleting file:", err)
+//		return
+//	}
+//
+//	fmt.Println("File deleted successfully!")
+//}
+
+//// 文件信息与操作
+//func main() {
+//	fileInfo, err := os.Stat("test.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	fmt.Println("文件名：", fileInfo.Name())
+//	fmt.Println("文件大小：", fileInfo.Size())
+//	fmt.Println("权限:", fileInfo.Mode())
+//	fmt.Println("最后修改时间：", fileInfo.ModTime())
+//	fmt.Println("是目录么：", fileInfo.IsDir())
+//}
+
+// 检查文件是否存在
+//func main() {
+//	if _, err := os.Stat("test.txt"); os.IsNotExist(err) {
+//		fmt.Println("文件不存在")
+//	} else {
+//		fmt.Println("文件存在")
+//	}
+//}
+
+//// 检查目录是否存在
+//func main() {
+//	if _, err := os.Stat("runoob"); os.IsNotExist(err) {
+//		fmt.Println("目录不存在")
+//	} else {
+//		fmt.Println("目录存在")
+//	}
+//}
+
+//// 重命名和移动文件
+//func main() {
+//	err := os.Rename("old.txt", "new.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	log.Println("重命名成功")
+//}
+
+//// 创建目录
+//func main() {
+//	// 创建单个目录
+//	err := os.Mkdir("newdir", 0755)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	// 递归创建多个目录
+//	err = os.MkdirAll("path/to/newdir", 0755)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//}
+
+//// 读取目录内容
+//func main() {
+//	entries, err := os.ReadDir(".")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	for _, entry := range entries {
+//		info, _ := entry.Info()
+//		fmt.Printf("%-20s %8d %v\n",
+//			entry.Name(),
+//			info.Size(),
+//			info.ModTime().Format("2026-02-01 16:32:19"))
+//	}
+//}
+
+//// 删除目录
+//func main() {
+//	// 删除空目录
+//	err := os.Remove("emptydir")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	// 递归删除目录及其内容
+//	err = os.RemoveAll("path/to/dir")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//}
+
+//// 高级文件操作
+//// 文件复制
+//func main() {
+//	srcFile, err := os.Open("source.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	defer srcFile.Close()
+//
+//	dstFile, err := os.Create("destination.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//
+//	defer dstFile.Close()
+//
+//	bytesCopied, err := io.Copy(dstFile, srcFile)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	log.Printf("复制完成，共复制 %d 字节", bytesCopied)
+//}
+
+//// 文件追加
+//func main() {
+//	file, err := os.OpenFile("log.txt",
+//		os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+//	if nil != err {
+//		log.Fatal(err)
+//	}
+//	defer file.Close()
+//	if _, err := file.WriteString("新的日志内容\n"); err != nil {
+//		log.Fatal(err)
+//	}
+//}
+
+//// 临时文件和目录
+//func main() {
+//	// 创建临时文件
+//	tmpFile, err := os.CreateTemp("", "example-*.txt")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	defer os.Remove(tmpFile.Name()) // 删除临时文件
+//
+//	fmt.Println("临时文件：", tmpFile.Name())
+//
+//	// 创建临时目录
+//	tmpDir, err := os.MkdirTemp("", "example-*")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	defer os.RemoveAll(tmpDir) // 删除临时目录
+//
+//	fmt.Println("临时目录：", tmpDir)
+//
+//}
+
+// 正则表达式
+// Go语言的标准库提供了regexp包，用于处理正则表达式
+// 1. Compile和MustCompile
+// 用于编译正则表达式。Compile返回一个*Regexp对象和一个错误，MustCompile在编译失败时会直接Panic
+// 2.MatchString
+// 用于判断字符串是否匹配正则表达式
+// 3.FindString和FindAllString
+// 用于查找匹配正则表达式的字符串,FindString返回第一个匹配的字符串，FindAllString返回所有匹配的字符串
+// 4.ReplaceAllString
+// 用于替换匹配的字符串
+// 5.Split
+// 用于将字符串按匹配的子串进行分割
+// 正则表达式的基本语法
+// 1. . 匹配任意单个字符（换行符除外）
+// 2. * 匹配零个或多个前面的字符
+// 3. + 匹配一个或多个前面的字符
+// 4. ? 匹配零个或一个前面的字符
+// 5. [abc] 匹配a、b或c
+// 6. [^abc] 匹配除了a、b和c之外的任意字符
+// 7. (a|b) 匹配a或b
+// 8. \d 匹配数字
+// 9. \D 匹配非数字
+// 10. \s 匹配空白字符
+// 11. \S 匹配非空白字符
+// 12. \w 匹配字母、数字和下划线
+// 13. \W 匹配非字母、数字和下划线
+// 14. ^ 匹配字符串的开头
+// 15. $ 匹配字符串的结尾
+// 16. .*? 匹配任意字符，但尽可能少匹配
+// 17. .+? 匹配任意字符，但尽可能少匹配
+// 18. .*+ 匹配任意字符，但尽可能多匹配
+// 19. .++ 匹配任意字符，但尽可能多匹配
+// 20. .* 匹配任意字符，但尽可能多匹配
+/*
+//func main() {
+//	pattern := `^[a-zA-Z0-9]+$`		// 匹配字母和数字
+//	regex := regexp.MustCompile(pattern)
+//
+//	str := "Hell,Go,123"
+//	if regex.MatchString(str) {
+//		fmt.Println("字符串匹配正则表达式")
+//	} else {
+//		fmt.Println("字符串不匹配正则表达式")
+//	}
+//
+//}
+*/
+/*
+func main() {
+	pattern := `\d+` // 匹配数字
+	regex := regexp.MustCompile(pattern)
+
+	str := "I am Siri, i have 10 years old!"
+	matches := regex.FindAllString(str, -1)
+	fmt.Println("找到的数字：", matches)
+}
+*/
+/*
+func main() {
+	pattern := `\s+` // 匹配空白字符
+	regex := regexp.MustCompile(pattern)
+	str := "Hello   go world"
+	result := regex.ReplaceAllString(str, " ")
+	fmt.Println("替换后的字符串：", result)
+}
+*/
+/*
+//func main() {
+//	pattern := `,`                       // 匹配逗号
+//	regex := regexp.MustCompile(pattern) // 创建正则表达式对象
+//
+//	str := "apple, banana, orange"
+//	parts := regex.Split(str, -1) // 使用Split方法对字符串进行分割
+//	fmt.Println("分割后的字符串:", parts)
+//}
+*/
+
+/*
+在Go语言中，类型断言是一只哦那个用于检查接口值的实际类型的机制。
+它允许我们检查接口值是否实现了特定的类型，并获取该类型的值，进行操作。
+类型断言通常用于处理接口类型的变量，因为接口变量可以存储任何实现了该接口的具体类型的值
+语法：
+vale, ok := interfaceValue.(type)
+其中：
+interfaceValue 是一个接口变量
+type ：要检查的实际类型
+ok ：一个布尔值，表示接口值是否实现了指定的类型
+如果断言成功，value将是interfaceValue的实际值，OK为true，如果断言失败，value将保持其原始值，ok为false
+*/
+/*
+//func main() {
+//	var i interface{} = "hello, Goalng!"
+//
+//	// 尝试将i断言为string类型
+//	s, ok := i.(string)
+//	if ok {
+//		fmt.Println("断言成功：", s)
+//	} else {
+//		fmt.Println("断言失败")
+//	}
+//
+//	// 尝试将i断言为int类型
+//	n, ok := i.(int)
+//	if ok {
+//		fmt.Println("断言成功：", n)
+//	} else {
+//		fmt.Println("断言失败")
+//	}
+//}
+
+*/
+/*
+//// 类型断言的另一种形式
+//func main() {
+//	var i interface{} = "Hello, Go World!"
+//
+//	// 直接断言为string类型
+//	s := i.(string)
+//	fmt.Println("断言成功：", s)
+//
+//	// 直接断言为int类型(会触发panic)
+//	n := i.(int)
+//	fmt.Println("断言成功：", n)
+//}
+*/
+
+//// 类型断言的常见用途
+//func printType(i interface{}) {
+//	switch v := i.(type) {
+//	case int:
+//		fmt.Println("这是一个整数：", v)
+//	case string:
+//		fmt.Println("这是一个字符串：", v)
+//	default:
+//		fmt.Println("这是一个未知类型：", v)
+//	}
+//}
+//
+//// 从接口中提取具体类型
+//func processInterface(i interface{})
+//if s, ok := i.(string); ok {
+//	fmt.Println("处理字符串:", s)
+//} else if n, ok := i.(int); ok {
+//	fmt.Println("处理整数:", n)
+//} else {
+//	fmt.Println("处理未知类型:", i)
+//}
+
+// Go继承
+// 在面向对象编程中（OOP），继承是一种机制，允许一个类（子类）从另一个类（父类）继承属性和方法。
+// 通过继承，子类可以复用父类的代码，并且可以在不修改父类的情况下扩展或修改其行为
+// Go语言并不是一种传统的面向对象编程语言，它没有类和计策好难过的概念
+// Go使用结构体(struct)和接口(interface)来实现类似的功能
+/*
+// 组合
+// 组合是Go中实现代码复用的主要方式。通过讲一个结构体嵌入到另一个结构体中，子结构体可以“继承”父结构体的字段和方法
+// 父结构体
+type Animal struct {
+	Name string
+}
+
+// 父结构体的方法
+func (a *Animal) Speak() {
+	fmt.Println(a.Name, "says hello!")
+}
+
+// 子结构体
+type Dog struct {
+	Animal // 嵌入父结构体
+	Breed  string
+}
+
+func main() {
+	dog := Dog{
+		Animal: Animal{Name: "Buddy"},
+		Breed:  "Golden Retriever",
+	}
+
+	dog.Speak() // 调用父结构体的方法
+	fmt.Println("Breed:", dog.Breed)
+}
+*/
+/*
+// 接口 示例
+// 定义接口
+type Speaker interface {
+	Speak()
+}
+
+// 父结构体
+type Animal struct {
+	Name string
+}
+
+// 实现接口方法
+func (a *Animal) Speak() {
+	fmt.Println(a.Name, "says hello!")
+}
+
+// 子结构体
+type Dog struct {
+	Animal
+	Breed string
+}
+
+func main() {
+	var speaker Speaker
+
+	dog := Dog{
+		Animal: Animal{Name: "Buddy"},
+		Breed:  "Golden Retriever",
+	}
+
+	speaker = &dog
+	speaker.Speak() // 通过接口调用方法
+}
+*/
